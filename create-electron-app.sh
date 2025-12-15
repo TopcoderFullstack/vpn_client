@@ -77,6 +77,9 @@ mkdir -p src/main                      # 主进程目录
 mkdir -p src/preload                   # 预加载脚本目录
 mkdir -p src/renderer/src/components/ui  # UI 组件目录
 mkdir -p src/renderer/src/lib          # 工具函数目录
+mkdir -p src/renderer/src/hooks        # 自定义 Hooks 目录
+mkdir -p src/renderer/src/stores       # 状态管理目录
+mkdir -p src/renderer/src/types        # 类型定义目录
 
 # ============================================================================
 # 创建 package.json
@@ -116,12 +119,15 @@ cat > package.json << 'EOF'
   "dependencies": {
     "@electron-toolkit/preload": "latest",
     "@electron-toolkit/utils": "latest",
+    "class-variance-authority": "latest",
     "clsx": "latest",
     "electron": "latest",
     "electron-vite": "latest",
+    "lucide-react": "latest",
     "react": "latest",
     "react-dom": "latest",
     "tailwind-merge": "latest",
+    "tw-animate-css": "latest",
     "vite": "latest",
     "zustand": "latest"
   }
@@ -219,7 +225,10 @@ export default defineConfig({
       alias: {
         '@': resolve('src/renderer/src'),
         '@/components': resolve('src/renderer/src/components'),
-        '@/lib': resolve('src/renderer/src/lib')
+        '@/lib': resolve('src/renderer/src/lib'),
+        '@/hooks': resolve('src/renderer/src/hooks'),
+        '@/stores': resolve('src/renderer/src/stores'),
+        '@/types': resolve('src/renderer/src/types')
       }
     },
     plugins: [react()],
@@ -375,82 +384,266 @@ EOF
 # Create App component
 print_info "创建 App 组件..."
 cat > src/renderer/src/App.tsx << 'EOF'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle
+} from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
+import { Separator } from '@/components/ui/separator'
+
 export default function App() {
   return (
-    <div className="container mx-auto p-6">
-      <h1 className="text-2xl font-bold">Electron App</h1>
-      <p className="mt-4 text-muted-foreground">
-        Application is running successfully!
-      </p>
-      <div className="mt-6 p-4 border rounded-lg">
-        <p className="text-sm">
-          ✅ Electron + React + TypeScript + TailwindCSS
-        </p>
+    <div className="min-h-screen bg-background text-foreground p-8">
+      <div className="max-w-4xl mx-auto">
+        {/* Header Section */}
+        <div className="mb-8">
+          <h1 className="text-4xl font-bold tracking-tight mb-2">
+            Electron + React + TypeScript
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            A modern desktop application with shadcn/ui
+          </p>
+        </div>
+
+        {/* Technology Stack Card */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle>Technology Stack</CardTitle>
+            <CardDescription>
+              Built with cutting-edge web technologies
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="default">Electron 39</Badge>
+              <Badge variant="secondary">React 19</Badge>
+              <Badge variant="secondary">TypeScript</Badge>
+              <Badge variant="secondary">Vite 7</Badge>
+              <Badge variant="secondary">TailwindCSS v4</Badge>
+              <Badge variant="secondary">shadcn/ui</Badge>
+              <Badge variant="outline">Zustand</Badge>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Features Card */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle>Key Features</CardTitle>
+            <CardDescription>
+              Everything you need to build a modern desktop app
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground font-semibold">
+                1
+              </div>
+              <div className="flex-1">
+                <h4 className="font-medium mb-1">ES Modules Support</h4>
+                <p className="text-sm text-muted-foreground">
+                  Properly configured with .mjs handling for modern JavaScript
+                </p>
+              </div>
+            </div>
+
+            <Separator />
+
+            <div className="flex items-start gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground font-semibold">
+                2
+              </div>
+              <div className="flex-1">
+                <h4 className="font-medium mb-1">Security First</h4>
+                <p className="text-sm text-muted-foreground">
+                  Content Security Policy configured to prevent XSS attacks
+                </p>
+              </div>
+            </div>
+
+            <Separator />
+
+            <div className="flex items-start gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground font-semibold">
+                3
+              </div>
+              <div className="flex-1">
+                <h4 className="font-medium mb-1">Hot Module Replacement</h4>
+                <p className="text-sm text-muted-foreground">
+                  Fast refresh during development with Vite's HMR
+                </p>
+              </div>
+            </div>
+
+            <Separator />
+
+            <div className="flex items-start gap-3">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground font-semibold">
+                4
+              </div>
+              <div className="flex-1">
+                <h4 className="font-medium mb-1">Beautiful UI Components</h4>
+                <p className="text-sm text-muted-foreground">
+                  Complete shadcn/ui component library ready to use
+                </p>
+              </div>
+            </div>
+          </CardContent>
+          <CardFooter className="flex justify-between">
+            <Button variant="outline">Learn More</Button>
+            <Button>Get Started</Button>
+          </CardFooter>
+        </Card>
+
+        {/* Quick Actions */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Quick Actions</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="default">Open File</Button>
+              <Button variant="secondary">Settings</Button>
+              <Button variant="outline">About</Button>
+              <Button variant="ghost">Help</Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )
 }
 EOF
 
-# Create Tailwind CSS (v4 syntax)
+# Create Tailwind CSS (v4 + shadcn/ui syntax)
 print_info "创建 Tailwind CSS 配置..."
 cat > src/renderer/src/index.css << 'EOF'
 @import "tailwindcss";
+@import "tw-animate-css";
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
-  }
+@custom-variant dark (&:is(.dark *));
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-  }
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.396 0.141 25.723);
+  --destructive-foreground: oklch(0.637 0.237 25.331);
+  --border: oklch(0.269 0 0);
+  --input: oklch(0.269 0 0);
+  --ring: oklch(0.439 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(0.269 0 0);
+  --sidebar-ring: oklch(0.439 0 0);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 @layer base {
   * {
-    border-color: hsl(var(--border));
+    @apply border-border outline-ring/50;
   }
   body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
+    @apply bg-background text-foreground;
   }
 }
 EOF
@@ -465,6 +658,78 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 EOF
+
+# ============================================================================
+# 配置 shadcn/ui
+# 创建 components.json 配置文件,让 shadcn CLI 能正确识别项目结构
+# ============================================================================
+print_info "配置 shadcn/ui..."
+cat > components.json << 'EOF'
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/renderer/src/index.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "aliases": {
+    "components": "@/components",
+    "utils": "@/lib/utils",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "hooks": "@/hooks"
+  },
+  "iconLibrary": "lucide"
+}
+EOF
+
+# ============================================================================
+# 安装 shadcn/ui 组件
+# 使用 shadcn CLI 安装所有可用的 UI 组件
+# ============================================================================
+print_info "安装 shadcn/ui 组件 (这可能需要几分钟)..."
+bunx --bun shadcn@latest add --all --yes
+
+# 移动组件到正确的位置
+# shadcn 默认安装到项目根目录,需要移动到 src/renderer/src/
+print_info "移动组件到正确位置..."
+
+# 处理 @ 目录 (shadcn 可能创建的别名目录)
+if [ -d "@" ]; then
+  print_info "发现 @ 目录,正在移动..."
+  if [ -d "@/components" ]; then
+    cp -r "@/components/"* src/renderer/src/components/ 2>/dev/null || true
+  fi
+  if [ -d "@/hooks" ]; then
+    cp -r "@/hooks/"* src/renderer/src/hooks/ 2>/dev/null || true
+  fi
+  if [ -d "@/lib" ]; then
+    cp -r "@/lib/"* src/renderer/src/lib/ 2>/dev/null || true
+  fi
+  rm -rf "@"
+fi
+
+# 处理根目录的 components
+if [ -d "components" ]; then
+  cp -r components/* src/renderer/src/components/ 2>/dev/null || true
+  rm -rf components
+fi
+
+# 处理根目录的 lib (删除,因为我们已经创建了 utils.ts)
+if [ -d "lib" ] && [ -f "lib/utils.ts" ]; then
+  rm -rf lib
+fi
+
+# 处理根目录的 hooks
+if [ -d "hooks" ]; then
+  cp -r hooks/* src/renderer/src/hooks/ 2>/dev/null || true
+  rm -rf hooks
+fi
 
 # Create .gitignore
 print_info "创建 .gitignore..."
